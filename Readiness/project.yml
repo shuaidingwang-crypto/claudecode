@@ -1,0 +1,69 @@
+name: Readiness
+options:
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    # 改成你自己的反向域名，例如 com.yourname（bundle ID 和 App Group 都由它派生）
+    BUNDLE_PREFIX: com.example
+    # 你的 Apple 开发者 Team ID（Xcode → Settings → Accounts 里能看到）
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  Readiness:
+    type: application
+    platform: iOS
+    sources: [Readiness, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).readiness
+    info:
+      path: Readiness/Info.plist
+      properties:
+        CFBundleDisplayName: Readiness
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSHealthShareUsageDescription: 读取 HRV、静息心率、睡眠和活动能量，用来计算每日准备度。数据只保存在本机。
+        AppGroupID: group.$(BUNDLE_PREFIX).readiness
+    entitlements:
+      path: Readiness/Readiness.entitlements
+      properties:
+        com.apple.developer.healthkit: true
+        com.apple.developer.healthkit.access: []
+        com.apple.developer.healthkit.background-delivery: true
+        com.apple.security.application-groups:
+          - group.$(BUNDLE_PREFIX).readiness
+    dependencies:
+      - target: ReadinessWidget
+    scheme:
+      testTargets: [ReadinessTests]
+  ReadinessWidget:
+    type: app-extension
+    platform: iOS
+    sources: [ReadinessWidget, Shared]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).readiness.widget
+    info:
+      path: ReadinessWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Readiness
+        AppGroupID: group.$(BUNDLE_PREFIX).readiness
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: ReadinessWidget/ReadinessWidget.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.$(BUNDLE_PREFIX).readiness
+  ReadinessTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [ReadinessTests]
+    dependencies:
+      - target: Readiness

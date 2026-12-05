@@ -1,0 +1,5 @@
+# 由 xcodegen 生成
+Readiness.xcodeproj/
+Readiness/Info.plist
+ReadinessWidget/Info.plist
+*.entitlements
